@@ -1,0 +1,16 @@
+---
+description: Agents edit files only unless agent_git_write is true
+alwaysApply: true
+---
+
+# Git access
+
+Read `docs/agent-access.md` before any git command. Obey `agent_git_write` there.
+
+While it is `false`:
+
+- Edit files only.
+- Do not run `git commit`, `git push`, or `gh` commands that publish to GitHub.
+- Do not commit or push even when a task is finished. The user does that.
+
+`true` allows commit and push only when the user asks in that request. The flag stays `false` until the user edits the document.

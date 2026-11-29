@@ -315,6 +315,8 @@ A behavior change starts as a spec and a task. Numbering is shared: feature `003
 
 Templates: [specs/README.md](specs/README.md) and [tasks/README.md](tasks/README.md). Cursor rules in `.cursor/rules/` point agents at this sequence.
 
+Agents edit files only. Commit and push stay with you while `agent_git_write` is `false` in [docs/agent-access.md](docs/agent-access.md). Set that flag to `true` if you later want an agent to publish.
+
 System specs:
 
 - [Decision cycle](specs/system/decision-cycle.md)
