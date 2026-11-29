@@ -315,6 +315,10 @@ A behavior change starts as a spec and a task. Numbering is shared: feature `003
 
 Templates: [specs/README.md](specs/README.md) and [tasks/README.md](tasks/README.md). Cursor rules in `.cursor/rules/` point agents at this sequence.
 
+A new agent session starts at [AGENTS.md](AGENTS.md), then [planning/START.md](planning/START.md).
+
+The working phase is in [docs/phase.md](docs/phase.md). `planning` means discussion and notes in [planning/](planning/) only. Set `phase: development` there when implementation should start.
+
 Agents edit files only. Commit and push stay with you while `agent_git_write` is `false` in [docs/agent-access.md](docs/agent-access.md). Set that flag to `true` if you later want an agent to publish.
 
 System specs:

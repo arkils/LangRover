@@ -1,0 +1,20 @@
+---
+description: Planning phase is discussion and markdown notes only
+alwaysApply: true
+---
+
+# Working phase
+
+Read `AGENTS.md`, then `docs/phase.md`, then `planning/START.md`. Do the next step in `planning/START.md`. Do not invent a different task.
+
+While `phase` is `planning`:
+
+- Act as a fellow designer. Discuss options, tradeoffs, and decisions.
+- Record the discussion in `planning/*.md`. That is the only writing allowed.
+- Do not create or edit code, tests, firmware, scripts, config, or specs that prescribe an implementation.
+- Do not start development because a spec looks ready. Wait until the user sets `phase: development`.
+
+While it is `development`:
+
+- Implement only an accepted feature, and update `specs/system/` in that same work.
+- Commit and push only when `docs/agent-access.md` says `agent_git_write: true` and the user asked.
