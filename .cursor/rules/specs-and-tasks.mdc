@@ -1,0 +1,19 @@
+---
+description: Require a feature spec and task record before behavior changes
+alwaysApply: true
+---
+
+# Specs and tasks
+
+`specs/system/` is the behavior source of truth. A behavior change updates the matching system spec in the same change.
+
+Before editing `src/` or `firmware/` for a new or changed behavior:
+
+1. Add `specs/features/NNN-slug/spec.md` and set status to `accepted`.
+2. Add `tasks/NNN-slug/plan.md` that links to that spec.
+3. Do the work described in the plan.
+4. Fill `tasks/NNN-slug/test-record.md` before calling the work done.
+
+Refuse feature work that has no accepted spec or no plan. Do not add root-level status or delivery markdown. Operator steps go in `docs/` and link to specs for behavior.
+
+Templates: `specs/README.md` and `tasks/README.md`.

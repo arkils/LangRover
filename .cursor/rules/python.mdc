@@ -1,0 +1,14 @@
+---
+description: Python conventions for the LangRover package
+globs: src/**/*.py
+alwaysApply: false
+---
+
+# Python
+
+- Model sensor and vision data with Pydantic.
+- Put an abstract base in front of a simulation implementation and a hardware implementation of the same interface.
+- Call the LLM through `llm.bind_tools` and a single `invoke` per cycle.
+- Do not add a ReAct `AgentExecutor` or a second LLM call style.
+- Keep simulation usable when a hardware import fails.
+- Leave a known gap alone unless the current task's accepted spec says to close it.

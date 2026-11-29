@@ -42,7 +42,7 @@ env/
 .env.*.local
 
 # Arduino WiFi credentials — never commit
-esp32_firmware/secrets.h
+firmware/esp32/secrets.h
 
 # OS
 .DS_Store

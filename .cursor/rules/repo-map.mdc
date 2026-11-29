@@ -1,0 +1,23 @@
+---
+description: LangRover layout and the single-invoke decision cycle
+alwaysApply: true
+---
+
+# Repo map
+
+`specs/system/` is the behavior source of truth. `docs/` is procedures only.
+
+- `src/langrover/` — package. Entry: `python -m langrover`.
+- `brain` — one `bind_tools` plus `invoke` per cycle. Not a ReAct loop.
+- `skills` — `greet_person`, `greet_cat`, `greet_dog`.
+- `world` — `WorldState` and `read_world_state`.
+- `actions` — CLI or GPIO `RobotActions`.
+- `hardware` — ESP32 serial, motors, sensors, pins.
+- `vision` — mock or Pi camera, mock or YOLO.
+- `models` — `openai` and `ollama` only. `hailo` is unimplemented.
+- `firmware/esp32/` — Arduino sketch.
+- `tests/` — pytest, simulation only, no live LLM.
+
+One cycle: `read_world_state` → `decide_and_act` → every returned tool call → CLI print or ESP32 JSON. The prompt asks for one call.
+
+Known gaps stay in `specs/system/known-gaps.md` until a feature spec accepts a fix.
