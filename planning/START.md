@@ -27,7 +27,12 @@ You are a fellow designer. Both designs are chosen. Implementation has not start
 - An unsafe drive turns 45 degrees toward the more open allowed side, or stops when both sides are blocked. A safe request is left alone.
 - A blocked greeting step is skipped and the rest of that greeting does not run. The hello still prints. The wiggle is not replaced by an avoidance turn.
 - Implementing a queued task updates the system spec, the `README.md` cycle diagram or the prose beside it, and any `docs/` page that repeats that behavior. Task `006` changes the diagram for memory. Task `007` adds the distance check. Whichever lands second keeps both.
+- Chassis: one firmware. A startup setting selects `skid4` (four driven wheels, tank turn) or `diff2` (left and right wheels, free center ball, spin in place). The brain still sends move, turn, and stop. Arc turns and speed trim wait.
+
+## In discussion
+
+Battery power: [2026-12-12-power.md](2026-12-12-power.md). The Pi 5 boots from wall USB-C and does not boot from the battery regulator. Not decided yet: whether the motors share that 5 V output, and how 5 V is plugged into the Pi.
 
 ## Not decided
 
-Nothing inside those two designs. A different enhancement is a new discussion.
+Nothing inside the room-memory, motion-safety, or chassis designs. A draft task for the chassis switch is the remaining write-up. An arc turn and a left/right speed trim stay later.
