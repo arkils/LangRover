@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1680" viewBox="0 0 1040 1680">
+  <rect width="1040" height="1680" fill="#f4f1ea"/>
+  <text x="48" y="48" font-family="ui-sans-serif, sans-serif" font-size="28" fill="#1c1b19">LangRover carrier schematic</text>
+  <text x="48" y="76" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#5c5852">ESP32-WROOM-32 on the board. Pi USB powers the module. Open this file in Preview or a browser.</text>
+
+  <text x="48" y="124" font-family="ui-sans-serif, sans-serif" font-size="20" fill="#1c1b19">1. Power</text>
+  <rect x="48" y="144" width="200" height="150" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="64" y="172" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J1 power inlet</text>
+  <text x="64" y="202" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">1  GND</text>
+  <text x="64" y="228" font-family="ui-monospace, monospace" font-size="15" fill="#1d4e89">2  5.1 V</text>
+  <text x="64" y="254" font-family="ui-monospace, monospace" font-size="15" fill="#b45309">3  VM 9–11 V</text>
+
+  <line x1="248" y1="222" x2="340" y2="222" stroke="#1d4e89" stroke-width="3"/>
+  <rect x="340" y="176" width="280" height="92" rx="8" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+  <text x="356" y="206" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1d4e89">5.1 V net</text>
+  <text x="356" y="232" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">Pi header pins 2 and 6</text>
+  <text x="356" y="254" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">HC-SR04 VCC, J7 to J10</text>
+
+  <line x1="248" y1="248" x2="340" y2="320" stroke="#b45309" stroke-width="3"/>
+  <rect x="340" y="284" width="280" height="92" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="356" y="314" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#b45309">Motor VM</text>
+  <text x="356" y="340" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">4 A fuse, then both drivers</text>
+  <text x="356" y="362" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">TB6612 pins 13, 14, 24</text>
+
+  <rect x="680" y="176" width="300" height="200" rx="8" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+  <text x="696" y="206" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1d4e89">USB VBUS from the Pi</text>
+  <text x="696" y="236" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">Feeds a 1 A 3.3 V regulator</text>
+  <text x="696" y="262" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">3.3 V: WROOM, CH340,</text>
+  <text x="696" y="284" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">and both TB6612 VCC pins</text>
+  <text x="696" y="316" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">VBUS stays off the 5.1 V net</text>
+  <text x="696" y="348" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#1c1b19">Ground is common everywhere</text>
+
+  <text x="48" y="430" font-family="ui-sans-serif, sans-serif" font-size="20" fill="#1c1b19">2. USB and the module</text>
+
+  <rect x="48" y="450" width="280" height="250" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="64" y="480" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J2 USB-C, device mode</text>
+  <text x="64" y="512" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VBUS    LDO input</text>
+  <text x="64" y="538" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">D+      CH340 UD+</text>
+  <text x="64" y="564" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">D−      CH340 UD−</text>
+  <text x="64" y="590" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">CC1 CC2 5.1 kΩ to GND</text>
+  <text x="64" y="616" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">shell   GND</text>
+  <text x="64" y="648" font-family="ui-sans-serif, sans-serif" font-size="14" fill="#5c5852">A6/B6 are D+. A7/B7 are D−.</text>
+  <text x="64" y="670" font-family="ui-sans-serif, sans-serif" font-size="14" fill="#5c5852">A5 is CC1. B5 is CC2.</text>
+
+  <rect x="380" y="450" width="280" height="250" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="396" y="480" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">U1 CH340C at 3.3 V</text>
+  <text x="396" y="512" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC V3  both 3.3 V</text>
+  <text x="396" y="538" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">TXD 2   GPIO 3 RX</text>
+  <text x="396" y="564" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">RXD 3   GPIO 1 TX</text>
+  <text x="396" y="590" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">DTR RTS auto-reset</text>
+  <text x="396" y="616" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">pin 7   leave open</text>
+  <text x="396" y="642" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">R232    leave open</text>
+  <text x="396" y="674" font-family="ui-sans-serif, sans-serif" font-size="14" fill="#5c5852">100 nF on VCC to GND</text>
+
+  <rect x="712" y="450" width="280" height="250" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="728" y="480" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">U2 ESP32-WROOM-32</text>
+  <text x="728" y="512" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">3V3     LDO output</text>
+  <text x="728" y="538" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">EN      10 kΩ to 3.3 V</text>
+  <text x="728" y="564" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">GPIO 0  10 kΩ to 3.3 V</text>
+  <text x="728" y="590" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">GPIO 12 10 kΩ to GND</text>
+  <text x="728" y="616" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">GPIO 15 10 kΩ to GND</text>
+  <text x="728" y="642" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">GPIO 2  10 kΩ to GND</text>
+  <text x="728" y="674" font-family="ui-sans-serif, sans-serif" font-size="14" fill="#5c5852">Antenna hangs off the edge</text>
+
+  <text x="48" y="760" font-family="ui-sans-serif, sans-serif" font-size="20" fill="#1c1b19">3. Motor drivers, TB6612FNG</text>
+  <text x="48" y="786" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#5c5852">Logic VCC is 3.3 V. Each VM pin gets 100 µF and 100 nF. STBY has 100 kΩ to ground.</text>
+
+  <rect x="48" y="808" width="460" height="360" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="64" y="840" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">U3 front driver, STBY from GPIO 21</text>
+  <text x="64" y="872" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC 20          3.3 V</text>
+  <text x="64" y="898" font-family="ui-monospace, monospace" font-size="15" fill="#b45309">VM 13 14 24     fused VM</text>
+  <text x="64" y="924" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">AIN1 21         GPIO 25  front left</text>
+  <text x="64" y="950" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">AIN2 22         GPIO 26  front left</text>
+  <text x="64" y="976" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">PWMA 23         GPIO 27  front left</text>
+  <text x="64" y="1002" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">BIN1 17         GPIO 14  front right</text>
+  <text x="64" y="1028" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">BIN2 16         GPIO 12  front right</text>
+  <text x="64" y="1054" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">PWMB 15         GPIO 13  front right</text>
+  <text x="64" y="1086" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">AO1+AO2         J3 front left motor</text>
+  <text x="64" y="1112" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">BO1+BO2         J4 front right motor</text>
+  <text x="64" y="1144" font-family="ui-sans-serif, sans-serif" font-size="14" fill="#5c5852">Join each doubled output pin before the connector.</text>
+
+  <rect x="532" y="808" width="460" height="360" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="548" y="840" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">U4 rear driver, STBY from GPIO 22</text>
+  <text x="548" y="872" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC 20          3.3 V</text>
+  <text x="548" y="898" font-family="ui-monospace, monospace" font-size="15" fill="#b45309">VM 13 14 24     fused VM</text>
+  <text x="548" y="924" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">AIN1 21         GPIO 33  rear left</text>
+  <text x="548" y="950" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">AIN2 22         GPIO 32  rear left</text>
+  <text x="548" y="976" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">PWMA 23         GPIO 15  rear left</text>
+  <text x="548" y="1002" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">BIN1 17         GPIO 5   rear right</text>
+  <text x="548" y="1028" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">BIN2 16         GPIO 4   rear right</text>
+  <text x="548" y="1054" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">PWMB 15         GPIO 2   rear right</text>
+  <text x="548" y="1086" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">AO1+AO2         J5 rear left motor</text>
+  <text x="548" y="1112" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">BO1+BO2         J6 rear right motor</text>
+  <text x="548" y="1144" font-family="ui-sans-serif, sans-serif" font-size="14" fill="#5c5852">GND pin 18 and all PGND pins join ground.</text>
+
+  <text x="48" y="1228" font-family="ui-sans-serif, sans-serif" font-size="20" fill="#1c1b19">4. Ultrasonics, HC-SR04</text>
+  <text x="48" y="1254" font-family="ui-sans-serif, sans-serif" font-size="15" fill="#5c5852">Header order is VCC, Trig, Echo, GND. Echo: 1.5 kΩ series, then 2.2 kΩ to ground.</text>
+
+  <rect x="48" y="1276" width="220" height="150" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="64" y="1306" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J7 front</text>
+  <text x="64" y="1336" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC   5.1 V</text>
+  <text x="64" y="1362" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Trig  GPIO 23</text>
+  <text x="64" y="1388" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Echo  GPIO 34</text>
+
+  <rect x="292" y="1276" width="220" height="150" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="308" y="1306" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J8 left</text>
+  <text x="308" y="1336" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC   5.1 V</text>
+  <text x="308" y="1362" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Trig  GPIO 18</text>
+  <text x="308" y="1388" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Echo  GPIO 35</text>
+
+  <rect x="536" y="1276" width="220" height="150" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="552" y="1306" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J9 right</text>
+  <text x="552" y="1336" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC   5.1 V</text>
+  <text x="552" y="1362" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Trig  GPIO 17</text>
+  <text x="552" y="1388" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Echo  GPIO 36</text>
+
+  <rect x="780" y="1276" width="220" height="150" rx="8" fill="#ffffff" stroke="#1c1b19" stroke-width="2"/>
+  <text x="796" y="1306" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J10 rear</text>
+  <text x="796" y="1336" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">VCC   5.1 V</text>
+  <text x="796" y="1362" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Trig  GPIO 16</text>
+  <text x="796" y="1388" font-family="ui-monospace, monospace" font-size="15" fill="#1c1b19">Echo  GPIO 39</text>
+
+  <text x="48" y="1488" font-family="ui-sans-serif, sans-serif" font-size="20" fill="#1c1b19">Connectors to place</text>
+  <text x="48" y="1520" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J1   JST VH 3-pin, B3B-VH. Pin 1 ground, pin 2 5.1 V, pin 3 VM.</text>
+  <text x="48" y="1548" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J2   USB-C 16-pin receptacle, with the two 5.1 kΩ CC resistors.</text>
+  <text x="48" y="1576" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">Pi   2-pin 2.54 mm lead to Raspberry Pi pins 2 and 6.</text>
+  <text x="48" y="1604" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J3–J6   JST XH 2-pin, B2B-XH-A, one pair of wires per motor.</text>
+  <text x="48" y="1632" font-family="ui-sans-serif, sans-serif" font-size="16" fill="#1c1b19">J7–J10  1×4 pin header, 2.54 mm, order VCC, Trig, Echo, GND.</text>
+</svg>
