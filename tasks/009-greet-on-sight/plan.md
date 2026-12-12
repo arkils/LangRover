@@ -2,7 +2,7 @@
 
 - Spec: specs/features/009-greet-on-sight/spec.md
 - Decision: planning/decisions/013-greet-cat-then-dog-then-person.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. This file is the queue. It does not depend on `008-motor-reply`. It composes with `007-motion-safety`: the greet motions use that check once `007` is implemented.
 

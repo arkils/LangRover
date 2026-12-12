@@ -1,6 +1,6 @@
 # 002 rear distance
 
-- Status: draft
+- Status: implemented
 - Task: tasks/002-rear-distance/
 - Decision: planning/decisions/004-rear-distance-on-the-sketch.md
 
@@ -31,9 +31,9 @@ When this is implemented, update the docs in the same change: `specs/system/worl
 
 ## Acceptance
 
-- [ ] `WorldState` accepts `rear_distance_cm` from 0 to 500.
-- [ ] A simulated `read_world_state` sets `rear_distance_cm` inside that range.
-- [ ] The real-sensor path copies the rear reading onto `WorldState` instead of discarding it.
-- [ ] `0` and `-1.0` behave as they do today.
-- [ ] The system prompt and the human message are unchanged.
-- [ ] `README.md` and `specs/system/` no longer say the rear reading is dropped.
+- [x] `WorldState` accepts `rear_distance_cm` from 0 to 500.
+- [x] A simulated `read_world_state` sets `rear_distance_cm` inside that range.
+- [x] The real-sensor path copies the rear reading onto `WorldState` instead of discarding it.
+- [x] `0` and `-1.0` behave as they do today.
+- [x] The system prompt and the human message are unchanged.
+- [x] `README.md` and `specs/system/` no longer say the rear reading is dropped.

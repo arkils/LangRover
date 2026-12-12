@@ -1,17 +1,13 @@
 # Start here
 
 - Phase: development
-- Next step: implement task `002-rear-distance`. The order is [IMPLEMENT.md](IMPLEMENT.md).
+- Next step: the queue in [IMPLEMENT.md](IMPLEMENT.md) is finished. `002` through `010` are implemented. Do not invent a task.
 
 ## What you do in this chat
 
-1. Read [IMPLEMENT.md](IMPLEMENT.md). Do the next task whose dependencies are `implemented`. The first one is `002-rear-distance`.
-2. Set that feature spec from `draft` to `accepted`. Then do the steps in its `tasks/.../plan.md`.
-3. Update the matching `specs/system/` file, the `README.md` diagram or the prose beside it, and any `docs/` page that repeats that behavior.
-4. Fill `test-record.md`. Then set the spec to `implemented`.
-5. Stop at the end of that one task. The next session takes the next line in `IMPLEMENT.md`.
-6. Do not start `010` until `002` through `009` are `implemented`.
-7. Do not commit or push. `agent_git_write` is `false`.
+1. Read [IMPLEMENT.md](IMPLEMENT.md). There is no next task in that queue.
+2. Do not start the chassis switch, arc turns, speed trim, ultrasonic cleanup, retrieval, or Hailo. Those have no task file.
+3. Do not commit or push. `agent_git_write` is `false`.
 
 ## Already decided
 

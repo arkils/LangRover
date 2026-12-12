@@ -12,6 +12,7 @@ Each class follows the ``Skill`` interface from ``langrover.skills.base``:
 
 from typing import List
 
+from langrover.actions.motion_check import run_greeting_steps
 from langrover.skills.base import Skill, SkillContext
 
 
@@ -44,11 +45,12 @@ class CatGreetingSkill(Skill):
         return ["cat"]
 
     def execute(self, context: SkillContext) -> str:
-        actions = context.robot_actions
         print("[SKILL] Hello, cat! =^.^=")
-        actions.turn_left(20)
-        actions.turn_right(40)
-        actions.turn_left(20)
+        run_greeting_steps(
+            context.world_state,
+            context.robot_actions,
+            [("left", 20), ("right", 40), ("left", 20)],
+        )
         return "Cat greeted with a friendly wiggle"
 
 
@@ -76,10 +78,12 @@ class DogGreetingSkill(Skill):
         return ["dog"]
 
     def execute(self, context: SkillContext) -> str:
-        actions = context.robot_actions
         print("[SKILL] Hello, dog! Woof! >v<")
-        actions.move_forward(10)
-        actions.stop()
+        run_greeting_steps(
+            context.world_state,
+            context.robot_actions,
+            [("forward", 10), ("stop", None)],
+        )
         return "Dog greeted with a bow"
 
 
@@ -110,12 +114,12 @@ class PersonGreetingSkill(Skill):
         return ["person"]
 
     def execute(self, context: SkillContext) -> str:
-        actions = context.robot_actions
         print("[SKILL] Hello there! =^_^=")
-        actions.stop()
-        actions.turn_left(20)
-        actions.turn_right(40)
-        actions.turn_left(20)
+        run_greeting_steps(
+            context.world_state,
+            context.robot_actions,
+            [("stop", None), ("left", 20), ("right", 40), ("left", 20)],
+        )
         return "Person greeted with a friendly wiggle"
 
 

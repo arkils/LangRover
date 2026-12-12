@@ -50,7 +50,9 @@ Success after a motor or debug-motor command:
 {"type": "ack", "status": "ok"}
 ```
 
-The ack is sent after the move. If `duration` is greater than 0, Core 0 `delay()`s for that many seconds, stops the motors, then sends the ack. The Python waiter gives up after 0.5 s, so a timed move longer than that is reported as a failed send while the ESP32 is still running it. See [known gaps](known-gaps.md).
+A `forward`, `backward`, `turn_left`, `turn_right`, or `stop` command is acked when it is accepted, before the wheels change. `stop`, and a newer one of those four moves, cancels a running timed move. If `duration` is greater than 0, Core 0 schedules that stop and keeps reading serial. It does not `delay()` for the duration. Duration `0` runs until `stop`. The Python waiter still gives up after 0.5 s. An ack in that window is success, including when the move itself is longer than 0.5 s.
+
+A debug single-motor command is acked after the pins are set, still without waiting out `duration`. That duration stops only the named motor.
 
 Failures use `type` `error`, not an ack:
 

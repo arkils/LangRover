@@ -4,7 +4,7 @@
 
 ## Fields
 
-- `front_distance_cm`, `left_distance_cm`, `right_distance_cm`: float, 0–500
+- `front_distance_cm`, `left_distance_cm`, `right_distance_cm`, `rear_distance_cm`: float, 0–500
 - `target_visible`: bool
 - `vision`: `VisionData`
 
@@ -18,16 +18,14 @@
 
 `DetectedObject`: `name`, `confidence` 0–1, and normalized `x`, `y`, `width`, `height` in 0–1.
 
-There is no rear distance on `WorldState`.
-
 ## How a snapshot is built
 
 `read_world_state()` in `src/langrover/world/simulator.py` is used for both simulation and hardware.
 
 Distance:
 
-- `USE_REAL_SENSORS=true` and `SensorArray.is_available()`: read front, left, and right from the ESP32. `None` or `0` becomes 200 cm, because the code uses `value or 200.0`. A firmware timeout is `-1.0`, which is kept. `WorldState` requires a distance ≥ 0, so `-1.0` fails validation and the cycle raises. `target_visible` is `False`. The rear reading is discarded.
-- Otherwise: each distance is `random.uniform(20, 400)`, rounded to 2 decimals. `target_visible` is true about 30% of the time.
+- `USE_REAL_SENSORS=true` and `SensorArray.is_available()`: read front, left, right, and rear from the ESP32. `None` or `0` becomes 200 cm, because the code uses `value or 200.0`. A firmware timeout is `-1.0`, which is kept. `WorldState` requires a distance ≥ 0, so `-1.0` fails validation and the cycle raises. `target_visible` is `False`.
+- Otherwise: each distance, including rear, is `random.uniform(20, 400)`, rounded to 2 decimals. `target_visible` is true about 30% of the time.
 
 `read_world_state` reads `USE_REAL_SENSORS`, `USE_REAL_CAMERA`, `USE_REAL_VISION`, and `YOLO_MODEL` with `os.getenv` at call time. It does not read the `Config` object.
 

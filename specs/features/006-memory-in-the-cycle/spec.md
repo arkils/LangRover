@@ -1,6 +1,6 @@
 # 006 memory in the cycle
 
-- Status: draft
+- Status: implemented
 - Task: tasks/006-memory-in-the-cycle/
 - Decision: planning/decisions/002-code-owns-the-map.md
 - Depends on: specs/features/003-room-sketch/spec.md, specs/features/004-sightings/spec.md, specs/features/005-command-trace/spec.md
@@ -35,9 +35,9 @@ When this is implemented, update `specs/system/decision-cycle.md` and redraw the
 
 ## Acceptance
 
-- [ ] The human message for a model cycle contains the place, the four distances, sightings as kind and place, and the recent trace.
-- [ ] A cycle that does not greet makes one model call. A cycle that greets makes none.
-- [ ] After the action runs, including a greet, the next cycle's sketch or trace includes that command.
-- [ ] A simulated run creates no room file.
-- [ ] `specs/system/decision-cycle.md` and the `README.md` cycle diagram describe this order.
-- [ ] No `docs/` page still describes a cycle that skips memory.
+- [x] The human message for a model cycle contains the place, the four distances, sightings as kind and place, and the recent trace.
+- [x] A cycle that does not greet makes one model call. A cycle that greets makes none.
+- [x] After the action runs, including a greet, the next cycle's sketch or trace includes that command.
+- [x] A simulated run creates no room file.
+- [x] `specs/system/decision-cycle.md` and the `README.md` cycle diagram describe this order.
+- [x] No `docs/` page still describes a cycle that skips memory.

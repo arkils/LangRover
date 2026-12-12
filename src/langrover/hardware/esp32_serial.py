@@ -172,7 +172,10 @@ class ESP32Serial:
         return False
     
     # ==================== Motor Commands ====================
-    
+    # An ack within 0.5 s means the ESP32 accepted the command.
+    # It does not mean the timed move has finished. The listen window stays 0.5 s
+    # for a short move and a long one.
+
     def motor_forward(self, speed: int = 100, duration: Optional[float] = None) -> bool:
         """
         Command ESP32 to move motors forward.

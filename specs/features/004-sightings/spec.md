@@ -1,6 +1,6 @@
 # 004 sightings
 
-- Status: draft
+- Status: implemented
 - Task: tasks/004-sightings/
 - Decision: planning/decisions/007-sighting-is-kind-and-place.md
 - Depends on: specs/features/003-room-sketch/spec.md
@@ -33,9 +33,9 @@ When this is implemented, record sightings in the sketch system spec and in the 
 
 ## Acceptance
 
-- [ ] Seeing a dog at the current place stores one row: kind `dog`, that place id.
-- [ ] Seeing a dog there again updates that row and does not add a second one.
-- [ ] A dog at a later place is a different row.
-- [ ] No row stores a name.
-- [ ] Simulation does not write the room file.
-- [ ] The sketch system spec and `README.md` describe a sighting as kind and place.
+- [x] Seeing a dog at the current place stores one row: kind `dog`, that place id.
+- [x] Seeing a dog there again updates that row and does not add a second one.
+- [x] A dog at a later place is a different row.
+- [x] No row stores a name.
+- [x] Simulation does not write the room file.
+- [x] The sketch system spec and `README.md` describe a sighting as kind and place.

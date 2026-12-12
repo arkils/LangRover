@@ -2,7 +2,7 @@
 
 - Spec: specs/features/006-memory-in-the-cycle/spec.md
 - Decision: planning/decisions/002-code-owns-the-map.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. Depends on `003-room-sketch`, `004-sightings`, and `005-command-trace`. This file is the queue.
 

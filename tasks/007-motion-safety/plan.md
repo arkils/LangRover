@@ -2,7 +2,7 @@
 
 - Spec: specs/features/007-motion-safety/spec.md
 - Decisions: planning/decisions/009-enforce-distance-in-code.md, planning/decisions/010-unsafe-drive-turns-or-stops.md, planning/decisions/011-greeting-skips-blocked-motion.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. This file is the queue. It does not depend on tasks `002` through `006`.
 

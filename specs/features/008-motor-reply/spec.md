@@ -1,6 +1,6 @@
 # 008 motor reply
 
-- Status: draft
+- Status: implemented
 - Task: tasks/008-motor-reply/
 - Decision: planning/decisions/012-ack-before-motion.md
 
@@ -32,8 +32,8 @@ When this is implemented, update `specs/system/esp32-protocol.md`, `specs/system
 
 ## Acceptance
 
-- [ ] A timed move longer than 0.5 s receives `ack` before the wheels finish, and the Python call returns success.
-- [ ] The wheels still run for the commanded duration, and the Pi waits that duration once.
-- [ ] `stop` during a timed move stops the wheels without waiting for the old duration to elapse.
-- [ ] A sensor command sent during a timed move still gets a response.
-- [ ] The protocol spec, the actions spec, the known-gaps list, and any repeating doc no longer describe the late ack.
+- [x] A timed move longer than 0.5 s receives `ack` before the wheels finish, and the Python call returns success.
+- [x] The wheels still run for the commanded duration, and the Pi waits that duration once.
+- [x] `stop` during a timed move stops the wheels without waiting for the old duration to elapse.
+- [x] A sensor command sent during a timed move still gets a response.
+- [x] The protocol spec, the actions spec, the known-gaps list, and any repeating doc no longer describe the late ack.

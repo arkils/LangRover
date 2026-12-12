@@ -61,6 +61,14 @@ TaskHandle_t sensorTaskHandle = NULL;
 // OTA enabled flag — set to true after a successful Wi-Fi + OTA initialisation
 bool otaEnabled = false;
 
+// Timed stop for an accepted motor command. Checked from loop(); not a blocking delay.
+bool motionDeadlineActive = false;
+unsigned long motionDeadlineMs = 0;
+bool motionDeadlineStopsOneMotor = false;
+int motionDeadlineIn1 = 0;
+int motionDeadlineIn2 = 0;
+int motionDeadlinePwm = 0;
+
 // Sensor update interval in milliseconds
 #define SENSOR_UPDATE_INTERVAL 100  // 10Hz update rate
 #define SENSOR_REPORT_INTERVAL 500  // Report to serial every 500ms
@@ -141,12 +149,17 @@ void sendSensorData(const char* id, float distance);
 void sendAllSensorData();
 void sendError(const char* message);
 
-void motorForward(int speed, float duration = 0);
-void motorBackward(int speed, float duration = 0);
-void motorTurnLeft(int speed, float duration = 0);
-void motorTurnRight(int speed, float duration = 0);
+void motorForward(int speed);
+void motorBackward(int speed);
+void motorTurnLeft(int speed);
+void motorTurnRight(int speed);
 void motorStop();
-void motorSingleRun(const char* motor, const char* direction, int speed, float duration);
+bool motorSingleRun(const char* motor, const char* direction, int speed, float duration);
+void cancelMotionDeadline();
+void releaseCurrentMotion();
+void scheduleAllWheelStop(float durationSeconds);
+void scheduleSingleMotorStop(float durationSeconds, int in1Pin, int in2Pin, int pwmPin);
+void serviceMotionDeadline();
 
 float readUltrasonicDistance(int trigPin, int echoPin);
 void updateSensorState(float front, float left, float right, float rear);
@@ -203,6 +216,9 @@ void setup() {
 void loop() {
   // Service OTA when Wi-Fi is available (non-blocking)
   if (otaEnabled) ArduinoOTA.handle();
+
+  // Stop a timed move whose deadline has passed, without blocking serial reads.
+  serviceMotionDeadline();
 
   // Check for incoming serial data
   if (Serial.available() > 0) {
@@ -453,22 +469,37 @@ void processCommand(JsonDocument& doc) {
       return;
     }
 
+    // Ack as soon as the command is accepted, then start or stop the wheels.
+    // A duration is a deadline checked from loop(), not a delay in this handler.
     if (strcmp(action, "forward") == 0) {
-      motorForward(speed, duration);
+      cancelMotionDeadline();
+      sendAck(true);
+      motorForward(speed);
+      scheduleAllWheelStop(duration);
     } else if (strcmp(action, "backward") == 0) {
-      motorBackward(speed, duration);
+      cancelMotionDeadline();
+      sendAck(true);
+      motorBackward(speed);
+      scheduleAllWheelStop(duration);
     } else if (strcmp(action, "turn_left") == 0) {
-      motorTurnLeft(speed, duration);
+      cancelMotionDeadline();
+      sendAck(true);
+      motorTurnLeft(speed);
+      scheduleAllWheelStop(duration);
     } else if (strcmp(action, "turn_right") == 0) {
-      motorTurnRight(speed, duration);
+      cancelMotionDeadline();
+      sendAck(true);
+      motorTurnRight(speed);
+      scheduleAllWheelStop(duration);
     } else if (strcmp(action, "stop") == 0) {
+      cancelMotionDeadline();
+      sendAck(true);
       motorStop();
     } else {
       sendError("Invalid motor action");
       return;
     }
 
-    sendAck(true);
     return;
   }
 
@@ -539,7 +570,9 @@ void processCommand(JsonDocument& doc) {
         return;
       }
 
-      motorSingleRun(motor, direction, speed, duration);
+      if (!motorSingleRun(motor, direction, speed, duration)) {
+        return;
+      }
       sendAck(true);
       return;
     }
@@ -570,7 +603,7 @@ void processCommand(JsonDocument& doc) {
 
 // ==================== MOTOR CONTROL ====================
 
-void motorForward(int speed, float duration) {
+void motorForward(int speed) {
   // Convert speed percentage to PWM value (0-255)
   int pwm = map(speed, 0, 100, 0, 255);
   
@@ -589,15 +622,9 @@ void motorForward(int speed, float duration) {
   ledcWrite(MOTOR_FR_PWM, pwm);
   ledcWrite(MOTOR_RL_PWM, pwm);
   ledcWrite(MOTOR_RR_PWM, pwm);
-  
-  // If duration specified, run for that time then stop
-  if (duration > 0) {
-    delay((unsigned long)(duration * 1000));
-    motorStop();
-  }
 }
 
-void motorBackward(int speed, float duration) {
+void motorBackward(int speed) {
   // Convert speed percentage to PWM value (0-255)
   int pwm = map(speed, 0, 100, 0, 255);
   
@@ -616,15 +643,9 @@ void motorBackward(int speed, float duration) {
   ledcWrite(MOTOR_FR_PWM, pwm);
   ledcWrite(MOTOR_RL_PWM, pwm);
   ledcWrite(MOTOR_RR_PWM, pwm);
-  
-  // If duration specified, run for that time then stop
-  if (duration > 0) {
-    delay((unsigned long)(duration * 1000));
-    motorStop();
-  }
 }
 
-void motorTurnLeft(int speed, float duration) {
+void motorTurnLeft(int speed) {
   // Convert speed percentage to PWM value (0-255)
   int pwm = map(speed, 0, 100, 0, 255);
   
@@ -643,15 +664,9 @@ void motorTurnLeft(int speed, float duration) {
   ledcWrite(MOTOR_FR_PWM, pwm);
   ledcWrite(MOTOR_RL_PWM, pwm);
   ledcWrite(MOTOR_RR_PWM, pwm);
-  
-  // If duration specified, run for that time then stop
-  if (duration > 0) {
-    delay((unsigned long)(duration * 1000));
-    motorStop();
-  }
 }
 
-void motorTurnRight(int speed, float duration) {
+void motorTurnRight(int speed) {
   // Convert speed percentage to PWM value (0-255)
   int pwm = map(speed, 0, 100, 0, 255);
   
@@ -670,12 +685,6 @@ void motorTurnRight(int speed, float duration) {
   ledcWrite(MOTOR_FR_PWM, pwm);
   ledcWrite(MOTOR_RL_PWM, pwm);
   ledcWrite(MOTOR_RR_PWM, pwm);
-  
-  // If duration specified, run for that time then stop
-  if (duration > 0) {
-    delay((unsigned long)(duration * 1000));
-    motorStop();
-  }
 }
 
 void motorStop() {
@@ -696,6 +705,64 @@ void motorStop() {
   ledcWrite(MOTOR_RR_PWM, 0);
 }
 
+void cancelMotionDeadline() {
+  motionDeadlineActive = false;
+  motionDeadlineStopsOneMotor = false;
+}
+
+void releaseCurrentMotion() {
+  if (!motionDeadlineActive) {
+    return;
+  }
+  if (motionDeadlineStopsOneMotor) {
+    digitalWrite(motionDeadlineIn1, LOW);
+    digitalWrite(motionDeadlineIn2, LOW);
+    ledcWrite(motionDeadlinePwm, 0);
+  } else {
+    motorStop();
+  }
+  cancelMotionDeadline();
+}
+
+void scheduleAllWheelStop(float durationSeconds) {
+  if (durationSeconds <= 0) {
+    return;
+  }
+  motionDeadlineStopsOneMotor = false;
+  motionDeadlineMs = millis() + (unsigned long)(durationSeconds * 1000.0f);
+  motionDeadlineActive = true;
+}
+
+void scheduleSingleMotorStop(float durationSeconds, int in1Pin, int in2Pin, int pwmPin) {
+  if (durationSeconds <= 0) {
+    return;
+  }
+  motionDeadlineIn1 = in1Pin;
+  motionDeadlineIn2 = in2Pin;
+  motionDeadlinePwm = pwmPin;
+  motionDeadlineStopsOneMotor = true;
+  motionDeadlineMs = millis() + (unsigned long)(durationSeconds * 1000.0f);
+  motionDeadlineActive = true;
+}
+
+void serviceMotionDeadline() {
+  if (!motionDeadlineActive) {
+    return;
+  }
+  if ((long)(millis() - motionDeadlineMs) < 0) {
+    return;
+  }
+  motionDeadlineActive = false;
+  if (motionDeadlineStopsOneMotor) {
+    motionDeadlineStopsOneMotor = false;
+    digitalWrite(motionDeadlineIn1, LOW);
+    digitalWrite(motionDeadlineIn2, LOW);
+    ledcWrite(motionDeadlinePwm, 0);
+    return;
+  }
+  motorStop();
+}
+
 // ==================== DEBUG: SINGLE MOTOR CONTROL ====================
 // Drives one motor independently — used for wiring/hardware verification.
 // motor:     "fl" (front-left) | "fr" (front-right)
@@ -704,7 +771,7 @@ void motorStop() {
 // speed:     0-100 (percentage)
 // duration:  seconds to run, then auto-stop (0 = run until explicit stop)
 
-void motorSingleRun(const char* motor, const char* direction, int speed, float duration) {
+bool motorSingleRun(const char* motor, const char* direction, int speed, float duration) {
   // Resolve pin set for the requested motor
   int in1Pin, in2Pin, pwmPin;
 
@@ -718,39 +785,38 @@ void motorSingleRun(const char* motor, const char* direction, int speed, float d
     in1Pin = MOTOR_RR_IN1; in2Pin = MOTOR_RR_IN2; pwmPin = MOTOR_RR_PWM;
   } else {
     sendError("Invalid motor id — use fl/fr/rl/rr");
-    return;
+    return false;
   }
 
   if (strcmp(direction, "stop") == 0) {
+    releaseCurrentMotion();
     // Brake: both IN pins LOW, PWM 0
     digitalWrite(in1Pin, LOW);
     digitalWrite(in2Pin, LOW);
     ledcWrite(pwmPin, 0);
-    return;
+    return true;
   }
 
   int pwm = map(speed, 0, 100, 0, 255);
 
+  if (strcmp(direction, "forward") != 0 && strcmp(direction, "backward") != 0) {
+    sendError("Invalid direction — use forward/backward/stop");
+    return false;
+  }
+
+  releaseCurrentMotion();
+
   if (strcmp(direction, "forward") == 0) {
     digitalWrite(in1Pin, HIGH);
     digitalWrite(in2Pin, LOW);
-  } else if (strcmp(direction, "backward") == 0) {
+  } else {
     digitalWrite(in1Pin, LOW);
     digitalWrite(in2Pin, HIGH);
-  } else {
-    sendError("Invalid direction — use forward/backward/stop");
-    return;
   }
 
   ledcWrite(pwmPin, pwm);
-
-  if (duration > 0) {
-    delay((unsigned long)(duration * 1000));
-    // Stop only this motor after the timed run
-    digitalWrite(in1Pin, LOW);
-    digitalWrite(in2Pin, LOW);
-    ledcWrite(pwmPin, 0);
-  }
+  scheduleSingleMotorStop(duration, in1Pin, in2Pin, pwmPin);
+  return true;
 }
 
 // ==================== SENSOR READING ====================

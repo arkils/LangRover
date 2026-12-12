@@ -2,7 +2,7 @@
 
 - Spec: specs/features/004-sightings/spec.md
 - Decision: planning/decisions/007-sighting-is-kind-and-place.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. Depends on `003-room-sketch`. This file is the queue.
 

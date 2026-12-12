@@ -1,6 +1,6 @@
 # 005 command trace
 
-- Status: draft
+- Status: implemented
 - Task: tasks/005-command-trace/
 - Decision: planning/decisions/003-json-memory-file.md
 - Depends on: specs/features/003-room-sketch/spec.md
@@ -29,9 +29,9 @@ When this is implemented, record the trace in the sketch system spec and in the 
 
 ## Acceptance
 
-- [ ] A command that ran is visible on the trace for the next cycle.
-- [ ] The list never grows past the cap. The oldest entry drops.
-- [ ] An entry shows success or failure of that action.
-- [ ] A greet on the trace does not remove or alter sighting rows.
-- [ ] Simulation does not write the room file.
-- [ ] The sketch system spec and `README.md` describe the capped trace.
+- [x] A command that ran is visible on the trace for the next cycle.
+- [x] The list never grows past the cap. The oldest entry drops.
+- [x] An entry shows success or failure of that action.
+- [x] A greet on the trace does not remove or alter sighting rows.
+- [x] Simulation does not write the room file.
+- [x] The sketch system spec and `README.md` describe the capped trace.

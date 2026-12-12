@@ -1,6 +1,6 @@
 # 007 motion safety
 
-- Status: draft
+- Status: implemented
 - Task: tasks/007-motion-safety/
 - Decisions: planning/decisions/009-enforce-distance-in-code.md, planning/decisions/010-unsafe-drive-turns-or-stops.md, planning/decisions/011-greeting-skips-blocked-motion.md
 
@@ -52,12 +52,12 @@ When this is implemented, update `specs/system/decision-cycle.md`, `specs/system
 
 ## Acceptance
 
-- [ ] `move_forward` with front under `MIN_SAFE_DISTANCE_CM` does not drive forward. The rover turns 45 degrees toward the more open allowed side, or stops when both sides are blocked.
-- [ ] A turn toward a side under `CRITICAL_DISTANCE_CM` does not turn that way. The same replacement applies.
-- [ ] A clear requested turn runs as asked when the other side has more room.
-- [ ] Unparsed text does not call `move_forward(30)` when the front is blocked. It still does when the front is clear.
-- [ ] `greet_dog` prints the hello and does not bow forward when the front is blocked. The rover stops.
-- [ ] A greeting wiggle runs a clear first step, skips the first blocked step, stops, and does not run the remaining steps. It does not substitute an avoidance turn.
-- [ ] The system prompt quotes the same distances the check uses.
-- [ ] The cycle still makes one model call.
-- [ ] `specs/system/`, the `README.md` cycle diagram, and any `docs/` page that described prompt-only limits match this behavior.
+- [x] `move_forward` with front under `MIN_SAFE_DISTANCE_CM` does not drive forward. The rover turns 45 degrees toward the more open allowed side, or stops when both sides are blocked.
+- [x] A turn toward a side under `CRITICAL_DISTANCE_CM` does not turn that way. The same replacement applies.
+- [x] A clear requested turn runs as asked when the other side has more room.
+- [x] Unparsed text does not call `move_forward(30)` when the front is blocked. It still does when the front is clear.
+- [x] `greet_dog` prints the hello and does not bow forward when the front is blocked. The rover stops.
+- [x] A greeting wiggle runs a clear first step, skips the first blocked step, stops, and does not run the remaining steps. It does not substitute an avoidance turn.
+- [x] The system prompt quotes the same distances the check uses.
+- [x] The cycle still makes one model call.
+- [x] `specs/system/`, the `README.md` cycle diagram, and any `docs/` page that described prompt-only limits match this behavior.

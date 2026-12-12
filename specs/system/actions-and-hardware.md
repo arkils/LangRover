@@ -19,7 +19,7 @@
 
 - Forward duration is `distance_cm / 10` seconds, clamped to 0.1–10. The code assumes about 10 cm/s. It is not calibrated.
 - Turn duration is `degrees / 90` seconds, clamped to 0.1–5. The code assumes about 90 degrees/s. It is not calibrated.
-- The method sleeps for that duration after sending the command. The firmware also blocks for the same duration before it acks, and the Python client only waits 0.5 s for that ack. See [known gaps](known-gaps.md).
+- The method sleeps once for that duration after sending the command. An early ack does not skip the sleep, and a late ack does not add a second one. The serial listen for the ack stays 0.5 s.
 - `stop` sends a motor stop with no duration. `cleanup` stops motors and closes the serial connection.
 
 `MotorController` and `SensorArray` talk to the ESP32 through `get_esp32`. They construct it with their own default port `/dev/ttyACM0` and baud 115200. They do not read `ESP32_SERIAL_PORT` from `Config`. `get_esp32` returns the first instance created in the process and ignores a later port argument.

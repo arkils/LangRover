@@ -2,7 +2,7 @@
 
 - Spec: specs/features/010-architecture-diagrams/spec.md
 - Decision: planning/decisions/015-diagrams-after-the-queue.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. Do not start until tasks `002` through `009` are implemented. This file is the queue.
 

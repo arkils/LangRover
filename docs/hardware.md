@@ -1,6 +1,6 @@
 # Hardware
 
-The Pi does not drive motors or ultrasonics. It sends JSON over USB to an ESP32. Pin numbers below are ESP32 GPIO. The same map is in `src/langrover/hardware/pins.py` and `firmware/esp32/esp32_firmware.ino`. Protocol fields are in [specs/system/esp32-protocol.md](../specs/system/esp32-protocol.md).
+The Pi does not drive motors or ultrasonics. It sends JSON over USB to an ESP32. Pin numbers below are ESP32 GPIO. The same map is in `src/langrover/hardware/pins.py` and `firmware/esp32/esp32_firmware.ino`. Protocol fields are in [specs/system/esp32-protocol.md](../specs/system/esp32-protocol.md). Drawn form: [architecture.md](architecture.md).
 
 ## Parts
 
@@ -48,6 +48,6 @@ export USE_REAL_SENSORS=true
 python -m langrover
 ```
 
-`ESP32_SERIAL_PORT` is stored on `Config` and is not read by the motor or sensor classes. They open `/dev/ttyACM0` at 115200. A move longer than 0.5 s is acked by the ESP32 only after it finishes, and the Python client stops waiting at 0.5 s. See [specs/system/known-gaps.md](../specs/system/known-gaps.md) and [specs/system/esp32-protocol.md](../specs/system/esp32-protocol.md).
+`ESP32_SERIAL_PORT` is stored on `Config` and is not read by the motor or sensor classes. They open `/dev/ttyACM0` at 115200. The ESP32 acks a motor command when it accepts it. The Python client listens 0.5 s for that ack. See [specs/system/esp32-protocol.md](../specs/system/esp32-protocol.md).
 
 `python -m langrover.hardware.pins` prints the pin table. `python -m langrover.hardware.motors` and `python -m langrover.hardware.sensors` are manual hardware tests and will try to open the serial port.

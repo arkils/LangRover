@@ -117,7 +117,19 @@ def _make_skill_tool(skill: Skill, context: SkillContext) -> StructuredTool:
         """Execute the skill (reason is optional LLM explanation)."""
         if reason:
             print(f"[SKILL] {_skill.name} — reason: {reason}")
-        result = _skill.execute(_ctx)
+        begin = getattr(_ctx.robot_actions, "begin_skill", None)
+        end = getattr(_ctx.robot_actions, "end_skill", None)
+        if begin:
+            begin(_skill.name)
+        try:
+            result = _skill.execute(_ctx)
+        except Exception:
+            if end:
+                end(False)
+            raise
+        else:
+            if end:
+                end(True)
         print(f"[SKILL] {_skill.name} complete: {result}")
         return result
 

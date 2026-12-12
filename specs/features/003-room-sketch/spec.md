@@ -1,6 +1,6 @@
 # 003 room sketch
 
-- Status: draft
+- Status: implemented
 - Task: tasks/003-room-sketch/
 - Decisions: planning/decisions/001-sketch-not-rag.md, planning/decisions/003-json-memory-file.md, planning/decisions/006-no-place-merge.md, planning/decisions/008-room-file-on-real-sensors.md
 - Depends on: specs/features/002-rear-distance/spec.md
@@ -39,11 +39,11 @@ When this is implemented, add a system spec for the sketch. In the same change, 
 
 ## Acceptance
 
-- [ ] Place 0 exists before any move, with heading 0.
-- [ ] A second sense with no move updates that place and does not add a place.
-- [ ] A sense after a move adds a place and a link that records the command.
-- [ ] Two nearby guesses stay two places.
-- [ ] Each place stores front, left, right, and rear.
-- [ ] Real sensors load and save one JSON file.
-- [ ] A simulated run creates no room file.
-- [ ] `README.md` lists the memory package and describes the sketch. The cycle diagram's arrows stay as they are until task 006.
+- [x] Place 0 exists before any move, with heading 0.
+- [x] A second sense with no move updates that place and does not add a place.
+- [x] A sense after a move adds a place and a link that records the command.
+- [x] Two nearby guesses stay two places.
+- [x] Each place stores front, left, right, and rear.
+- [x] Real sensors load and save one JSON file.
+- [x] A simulated run creates no room file.
+- [x] `README.md` lists the memory package and describes the sketch. The cycle diagram's arrows stay as they are until task 006.

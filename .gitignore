@@ -57,6 +57,9 @@ Thumbs.db
 .coverage
 htmlcov/
 
+# Room sketch. Written only when real sensors are on.
+data/room.json
+
 # Logs
 *.log
 

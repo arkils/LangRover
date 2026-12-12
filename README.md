@@ -1,6 +1,6 @@
 # LangRover
 
-LangRover is a Python robot loop. Each cycle reads distances and a camera snapshot, asks a chat model for one tool call, and runs every tool call the model returns. Motion is printed in simulation, or sent to an ESP32 when GPIO actions are on.
+LangRover is a Python robot loop. Each cycle reads distances and a camera snapshot, updates a room sketch, then greets a newly seen cat, dog, or person or asks a chat model for one tool call. Motion is printed in simulation, or sent to an ESP32 when GPIO actions are on.
 
 Laptop simulation is the default. A Raspberry Pi 5 plus an ESP32, two TB6612FNG drivers, four DC motors, and four HC-SR04 sensors is the hardware path. The decision code is the same either way.
 
@@ -9,6 +9,7 @@ Laptop simulation is the default. A Raspberry Pi 5 plus an ESP32, two TB6612FNG 
 ## Contents
 
 - [How a cycle works](#how-a-cycle-works)
+- [Architecture pictures](docs/architecture.md)
 - [Run on a laptop](#run-on-a-laptop)
 - [Configuration](#configuration)
 - [Project layout](#project-layout)
@@ -24,7 +25,7 @@ Laptop simulation is the default. A Raspberry Pi 5 plus an ESP32, two TB6612FNG 
 
 ```
 read_world_state()
-    distances: real ESP32 ultrasonics, or random 20–400 cm
+    distances: front, left, right, and rear — real ESP32 ultrasonics, or random 20–400 cm
     camera:    Pi Camera 3, or a mock frame
     detector:  YOLOv8, or a mock detector
         │
@@ -32,21 +33,48 @@ read_world_state()
    WorldState
         │
         ▼
-decide_and_act()
-    one llm.bind_tools(...).invoke()
-    navigation tools: move_forward, turn_left, turn_right, stop
-    skill tools:      greet_person, greet_cat, greet_dog
+update memory
+    pending move opens a place, otherwise refresh the current place
+    refresh sightings
         │
         ▼
-CLIRobotActions          GPIORobotActions
-prints [ACTION] lines    JSON over USB to the ESP32
+new greet winner?  cat, then dog, then person
+        │
+        ├── yes: run that skill, no model call
+        │         each step runs if clear
+        │         the first blocked step stops and skips the rest
+        │
+        └── no:  one bind_tools plus invoke
+                  the human message includes the memory summary
+                  run every tool call, or the text fallback
+                  a forbidden move turns 45° toward the open side, or stops
+        │
+        ▼
+CLI print                         GPIO JSON over USB
+                                  ESP32 acks, then changes the wheels
+        │
+        ▼
+record what ran
+    a successful move arms the next sense to open a place
+    a greet is one trace entry
+    write data/room.json only when real sensors are on
 ```
 
-This is one chat completion per cycle. It is not a ReAct `AgentExecutor`. The prompt asks for exactly one tool. The code runs every tool call in the response. If the model returns plain text, the first matching word wins, in this order: `move_forward`, `turn_right`, `turn_left`, `stop`. If none of those words appear, the fallback moves forward 30 cm.
+A cycle that greets makes no model call. A cycle that does not greet makes one model call. It is not a ReAct `AgentExecutor`. The prompt asks for exactly one tool. The code runs every tool call in the response. If the model returns plain text, the first matching word wins, in this order: `move_forward`, `turn_right`, `turn_left`, `stop`. If none of those words appear and the front is clear, the fallback moves forward 30 cm. If the front is blocked, that unparsed text turns 45 degrees toward the more open allowed side, or stops.
 
-The prompt tells the model to avoid `move_forward` under 30 cm and a turn toward a side under 25 cm. Those limits are not enforced before the call. A detected person is greeted only when the model calls `greet_person`.
+The room sketch is updated on both kinds of cycle. `data/room.json` is read and written only when real sensors are on. Simulation keeps the sketch in memory and does not touch that file.
 
-Full write-up: [specs/system/decision-cycle.md](specs/system/decision-cycle.md).
+The sketch is a chain of places. The rover starts at place 0. Sensing again without a move updates that place. After `move_forward`, `turn_left`, or `turn_right`, the next sense opens a new place and a link labeled `commanded`. `stop` and a greeting do not open a place. Two places stay separate even when the guessed positions are close. Heading and position are guesses from the commands: heading 0 faces +x, a left turn adds degrees, and a forward move steps along that heading. The summary says they are guesses and asks the model not to write coordinates.
+
+A sighting is a kind and a place, such as "a dog at place 4". The same kind at the same place updates confidence and `last_seen`. There is no name and no identity across time. `people_count` by itself does not add a person row.
+
+The trace keeps the last five commands, each with its arguments and whether the call returned. A greeting is one entry. Its turns are not separate places. A failed move is kept on the trace and does not open a place. The next cycle's summary includes that trace. Sketch detail: [specs/system/room-sketch.md](specs/system/room-sketch.md).
+
+The prompt states the same limits the check enforces: no forward under 30 cm, and no turn toward a side under 25 cm. Those numbers are `MIN_SAFE_DISTANCE_CM` and `CRITICAL_DISTANCE_CM`. A forbidden navigation move uses that turn-or-stop. A greeting prints its hello, runs each clear step, and stops at the first blocked step.
+
+A new cat, dog, or person in view is greeted before the model is asked. Order is cat, then dog, then person. The same kind staying in view does not greet again, and that cycle asks the model. One cycle without that kind clears the latch.
+
+Full write-up: [specs/system/decision-cycle.md](specs/system/decision-cycle.md). Pictures of the rover, this cycle, the power wiring, the ESP32 pins, and the agent are in [docs/architecture.md](docs/architecture.md).
 
 ## Run on a laptop
 
@@ -129,9 +157,10 @@ Packages inside `src/langrover/`:
 
 | Package | Role |
 |---------|------|
-| `brain` | One `bind_tools` plus `invoke` per cycle, and the system prompt |
+| `brain` | One `bind_tools` plus `invoke` per cycle, and the system prompt. A greet cycle makes no call. |
 | `skills` | `greet_person`, `greet_cat`, `greet_dog` |
 | `world` | `WorldState` and `read_world_state` |
+| `memory` | Room sketch: places, links, sightings, and the last five commands. |
 | `actions` | `RobotActions`, CLI print, GPIO via the ESP32 |
 | `hardware` | Serial, motors, sensors, ESP32 pin map |
 | `vision` | Mock or Pi camera, mock or YOLO |
@@ -149,7 +178,7 @@ Built-ins, registered at startup:
 | `greet_cat` | `cat` | Turn left 20°, right 40°, left 20° |
 | `greet_dog` | `dog` | Forward 10 cm, then stop |
 
-Trigger names are a hint in the prompt. The model can still call any registered skill. There is no hard stop when a person is detected.
+Trigger names are a hint in the prompt. The model can still call any registered skill. A newly seen cat, dog, or person is also greeted by the cycle itself, before the model is asked.
 
 Contract and examples: [specs/system/skills.md](specs/system/skills.md).
 
@@ -190,7 +219,7 @@ Detail: [docs/vision.md](docs/vision.md) and [specs/system/world-state.md](specs
 
 ## Hardware
 
-The Pi does not drive motors or ultrasonics. It sends JSON over USB to an ESP32. Pin numbers below are ESP32 GPIO. The same map is in `src/langrover/hardware/pins.py` and `firmware/esp32/esp32_firmware.ino`.
+The Pi does not drive motors or ultrasonics. It sends JSON over USB to an ESP32. Pin numbers below are ESP32 GPIO. The same map is in `src/langrover/hardware/pins.py` and `firmware/esp32/esp32_firmware.ino`. The drawn form is in [docs/architecture.md](docs/architecture.md).
 
 ```
 Raspberry Pi 5  --USB serial JSON-->  ESP32  --GPIO-->  motors and sensors
@@ -248,7 +277,7 @@ python -m langrover.hardware.motors     # moves the wheels; opens the serial por
 python -m langrover.hardware.sensors    # prints distances; opens the serial port
 ```
 
-A move longer than 0.5 s is acked by the ESP32 only after it finishes, and the Python client stops waiting at 0.5 s. Wiring notes: [docs/hardware.md](docs/hardware.md). Protocol: [specs/system/esp32-protocol.md](specs/system/esp32-protocol.md).
+The ESP32 acks a motor command when it accepts it, then runs the wheels. The Python client listens 0.5 s for that ack and, on the GPIO path, waits once for the move duration. Wiring notes: [docs/hardware.md](docs/hardware.md). Protocol: [specs/system/esp32-protocol.md](specs/system/esp32-protocol.md).
 
 ## ESP32 firmware
 
@@ -335,12 +364,8 @@ System specs:
 
 Recorded so the guide matches the code. Closing one of these is a feature spec, not a silent edit.
 
-- The 30 cm and 25 cm limits are prompt text. The cycle will `move_forward` under 30 cm if the model asks, and the text fallback does that when it cannot parse an action.
-- A person is greeted only if the model calls `greet_person`.
 - `LLM_PROVIDER=hailo` is rejected.
 - `target_visible` is random in simulation and always false on real sensors.
-- The rear ultrasonic is read by the ESP32 and dropped by `WorldState`.
-- Timed moves longer than 0.5 s are reported as a failed send while the ESP32 is still moving. GPIO code then sleeps the same duration again.
 - A sensor reading of `0` or `None` becomes 200 cm. A firmware timeout of `-1.0` fails `WorldState` validation.
 - `ESP32_SERIAL_PORT` is not applied. The client opens `/dev/ttyACM0`.
 - YOLO motion is a brightness threshold. `has_faces` is not a face detector.

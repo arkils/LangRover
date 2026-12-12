@@ -2,7 +2,7 @@
 
 - Spec: specs/features/002-rear-distance/spec.md
 - Decision: planning/decisions/004-rear-distance-on-the-sketch.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. Set the spec to `accepted` only when implementation is allowed. This file is the queue.
 

@@ -8,9 +8,8 @@ This is the file a new session reads first.
 
 Current standing orders, until those files change:
 
-- `phase: development`. Implement the next task in `planning/IMPLEMENT.md`. The first is `002-rear-distance`.
-- Set that spec to `accepted`, do its plan, update `specs/system/` and the docs that repeat the behavior, fill the test record, then set the spec to `implemented`.
-- One task. Do not invent a different one. Do not start `010` early.
+- `phase: development`. The queue in `planning/IMPLEMENT.md` is finished. `002` through `010` are implemented. Do not invent a task.
+- Do not start the chassis switch, arc turns, speed trim, ultrasonic cleanup, retrieval, or Hailo. Those have no task file.
 - `agent_git_write: false`. Do not commit, push, or open a pull request.
 
 Behavior that exists today is in `specs/system/`. An accepted feature spec is the permission to change it. A `draft` spec is not.

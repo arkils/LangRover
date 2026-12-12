@@ -42,6 +42,7 @@ Status moves `draft` → `accepted` → `implemented`. Implementation starts onl
 ## System specs
 
 - [Decision cycle](system/decision-cycle.md)
+- [Room sketch](system/room-sketch.md)
 - [World state](system/world-state.md)
 - [Skills](system/skills.md)
 - [Actions and hardware](system/actions-and-hardware.md)

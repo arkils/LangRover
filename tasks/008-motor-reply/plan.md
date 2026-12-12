@@ -2,7 +2,7 @@
 
 - Spec: specs/features/008-motor-reply/spec.md
 - Decision: planning/decisions/012-ack-before-motion.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. This file is the queue.
 

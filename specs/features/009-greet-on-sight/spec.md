@@ -1,6 +1,6 @@
 # 009 greet on sight
 
-- Status: draft
+- Status: implemented
 - Task: tasks/009-greet-on-sight/
 - Decision: planning/decisions/013-greet-cat-then-dog-then-person.md
 
@@ -33,9 +33,9 @@ When this is implemented, update `specs/system/decision-cycle.md`, `specs/system
 
 ## Acceptance
 
-- [ ] A cat in view runs `greet_cat` and the model is not called on that cycle, even if a dog and a person are also in view. A memory update that already wraps the cycle still runs.
-- [ ] With no cat, a dog runs `greet_dog` ahead of a person.
-- [ ] With no cat and no dog, a person, or `people_count > 0`, runs `greet_person`.
-- [ ] The next cycle while that same winner stays in view asks the model and does not greet again.
-- [ ] One cycle with that kind absent clears the latch. The next appearance greets again.
-- [ ] The decision-cycle spec, the skills spec, the known-gaps list, and the `README.md` cycle diagram describe this order.
+- [x] A cat in view runs `greet_cat` and the model is not called on that cycle, even if a dog and a person are also in view. A memory update that already wraps the cycle still runs.
+- [x] With no cat, a dog runs `greet_dog` ahead of a person.
+- [x] With no cat and no dog, a person, or `people_count > 0`, runs `greet_person`.
+- [x] The next cycle while that same winner stays in view asks the model and does not greet again.
+- [x] One cycle with that kind absent clears the latch. The next appearance greets again.
+- [x] The decision-cycle spec, the skills spec, the known-gaps list, and the `README.md` cycle diagram describe this order.

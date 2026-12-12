@@ -3,6 +3,7 @@
 import time
 import sys
 import os
+from pathlib import Path
 
 # Fix encoding for Windows console
 if sys.platform == "win32":
@@ -13,8 +14,47 @@ load_dotenv()  # loads .env from the project root before Config reads env vars
 
 from langrover.config import Config
 from langrover.brain.agent import create_agent, decide_and_act
+from langrover.memory import DEFAULT_ROOM_PATH, TracingActions, load_memory, save_memory
+from langrover.memory.sketch import RoomMemory
 from langrover.skills import SkillRegistry, get_default_skills
+from langrover.skills.sight import greet_on_sight
 from langrover.world.simulator import read_world_state
+from langrover.world.state import WorldState
+
+
+def run_cycle(
+    agent: dict,
+    world_state: WorldState,
+    latched_kind: str | None,
+    memory: RoomMemory | None = None,
+    real_sensors: bool = False,
+    room_path: Path | None = None,
+) -> str | None:
+    """Sense into memory, greet or ask the model once, then record what ran.
+
+    A greet cycle does not call the model. The distance check still runs inside
+    the skill or the navigation tools. The room file is written only when real
+    sensors are on.
+    """
+    if memory is not None:
+        memory.sense(world_state)
+    actions = TracingActions(agent["robot_actions"])
+    cycle_agent = dict(agent)
+    cycle_agent["robot_actions"] = actions
+    latched_kind, greeted = greet_on_sight(
+        world_state,
+        agent["skill_registry"],
+        actions,
+        latched_kind,
+    )
+    if not greeted:
+        summary = memory.summary() if memory is not None else None
+        decide_and_act(cycle_agent, world_state, memory_summary=summary)
+    if memory is not None:
+        for name, arguments, success in actions.events:
+            memory.record_command(name, arguments, success)
+        save_memory(memory, room_path or DEFAULT_ROOM_PATH, real_sensors=real_sensors)
+    return latched_kind
 
 
 def main() -> None:
@@ -58,8 +98,10 @@ def main() -> None:
 
     # Create agent
     agent = create_agent(robot_actions, skill_registry, llm_provider=config.LLM_PROVIDER, ollama_model=config.OLLAMA_MODEL)
+    room = load_memory(DEFAULT_ROOM_PATH, real_sensors=config.USE_REAL_SENSORS)
 
-    # Main control loop
+    # Main control loop. greeted_kind is the winner already greeted while it stays in view.
+    greeted_kind = None
     try:
         for step in range(1, config.SIMULATION_STEPS + 1):
             print(f"\n--- Decision Cycle {step} ---")
@@ -68,8 +110,14 @@ def main() -> None:
             world_state = read_world_state()
             print(f"[SENSORS] {world_state}")
 
-            # Get agent decision and execute action
-            decide_and_act(agent, world_state)
+            greeted_kind = run_cycle(
+                agent,
+                world_state,
+                greeted_kind,
+                memory=room,
+                real_sensors=config.USE_REAL_SENSORS,
+                room_path=DEFAULT_ROOM_PATH,
+            )
 
             # Wait before next cycle
             if step < config.SIMULATION_STEPS:

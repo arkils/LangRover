@@ -35,12 +35,10 @@ Integer and float fields are parsed at import. A non-numeric value raises `Value
 
 ## Constants not read from the environment
 
-- `MIN_SAFE_DISTANCE_CM` = 30
-- `CRITICAL_DISTANCE_CM` = 25
-- `MAX_FORWARD_DISTANCE_CM` = 100
-- `MAX_TURN_DEGREES` = 90
-
-The prompt and the navigation-tool clamps use the same numbers as literals. They do not read these fields.
+- `MIN_SAFE_DISTANCE_CM` = 30. The motion check and the system prompt read this field. Front under it blocks forward.
+- `CRITICAL_DISTANCE_CM` = 25. The motion check and the system prompt read this field. A side under it blocks a turn toward that side.
+- `MAX_FORWARD_DISTANCE_CM` = 100. Unread. The forward tool clamp is the literal 10–100.
+- `MAX_TURN_DEGREES` = 90. Unread. The turn tool clamp is the literal 15–90.
 
 ## LLM factory
 

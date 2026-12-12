@@ -1,6 +1,6 @@
 # 010 architecture diagrams
 
-- Status: draft
+- Status: implemented
 - Task: tasks/010-architecture-diagrams/
 - Decision: planning/decisions/015-diagrams-after-the-queue.md
 - Depends on: specs/features/002-rear-distance/spec.md, specs/features/003-room-sketch/spec.md, specs/features/004-sightings/spec.md, specs/features/005-command-trace/spec.md, specs/features/006-memory-in-the-cycle/spec.md, specs/features/007-motion-safety/spec.md, specs/features/008-motor-reply/spec.md, specs/features/009-greet-on-sight/spec.md
@@ -31,8 +31,8 @@ Leave [planning/2026-12-12-architecture-diagrams.md](../../../planning/2026-12-1
 
 ## Acceptance
 
-- [ ] `docs/architecture.md` exists and matches the code after `002` through `009`.
-- [ ] The five pictures above are in that file.
-- [ ] The planning snapshot is still in the repo and is described as the pre-build record.
-- [ ] `README.md` links to `docs/architecture.md`.
-- [ ] No diagram shows a chassis mode or a sensor filter that the code does not have.
+- [x] `docs/architecture.md` exists and matches the code after `002` through `009`.
+- [x] The five pictures above are in that file.
+- [x] The planning snapshot is still in the repo and is described as the pre-build record.
+- [x] `README.md` links to `docs/architecture.md`.
+- [x] No diagram shows a chassis mode or a sensor filter that the code does not have.

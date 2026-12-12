@@ -2,7 +2,7 @@
 
 - Spec: specs/features/003-room-sketch/spec.md
 - Decisions: planning/decisions/001-sketch-not-rag.md, planning/decisions/003-json-memory-file.md, planning/decisions/006-no-place-merge.md, planning/decisions/008-room-file-on-real-sensors.md
-- Status: planned
+- Status: done
 
 Do not start while `docs/phase.md` says `phase: planning`, or while the spec is `draft`. Depends on `002-rear-distance`. This file is the queue.
 
