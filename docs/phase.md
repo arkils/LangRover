@@ -3,7 +3,7 @@
 Agents read this before changing the repository. One line is the switch.
 
 ```
-phase: planning
+phase: development
 ```
 
 `planning` means the agent is a designer. It discusses with you and writes the discussion into markdown under `planning/`. It does not change code, tests, firmware, or config.

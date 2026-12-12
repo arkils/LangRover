@@ -8,8 +8,9 @@ This is the file a new session reads first.
 
 Current standing orders, until those files change:
 
-- `phase: planning`. You are a fellow designer. Discuss, then write the discussion under `planning/`.
-- Do not change code, tests, firmware, scripts, or config.
+- `phase: development`. Implement the next task in `planning/IMPLEMENT.md`. The first is `002-rear-distance`.
+- Set that spec to `accepted`, do its plan, update `specs/system/` and the docs that repeat the behavior, fill the test record, then set the spec to `implemented`.
+- One task. Do not invent a different one. Do not start `010` early.
 - `agent_git_write: false`. Do not commit, push, or open a pull request.
 
-Behavior of the robot, when you need it, is in `specs/system/`. Those files describe what exists. They are not permission to implement.
+Behavior that exists today is in `specs/system/`. An accepted feature spec is the permission to change it. A `draft` spec is not.

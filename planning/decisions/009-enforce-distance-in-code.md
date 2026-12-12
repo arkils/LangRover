@@ -8,16 +8,14 @@
 
 The distance limits are enforced when a move is about to run. The prompt is not the only guard.
 
-Front motion is blocked when the front reading is under `MIN_SAFE_DISTANCE_CM` (30). A turn is blocked when that side is under `CRITICAL_DISTANCE_CM` (25). The check and the prompt both read those config fields.
-
-A reading of `0`, missing, or below `0` blocks that direction. The value 200 cm that `read_world_state` substitutes for `0` or missing is not clearance.
+Front motion is blocked when the front reading is under `MIN_SAFE_DISTANCE_CM` (30). A turn is blocked when that side is under `CRITICAL_DISTANCE_CM` (25). The check and the prompt both read those config fields. The check uses the distances it is given, including a `0` that has already been stored as 200 cm.
 
 Rear is not part of the rule. There is no backward command.
 
 ## Rejected
 
 - Leaving the limits as prompt text.
-- Treating a failed or zero reading as 200 cm of open space for this check.
+- A separate rule that treats a failed or zero reading as blocked. The ultrasonics stay as they are until the sensors are replaced. See [014](014-no-ultrasonic-cleanup.md).
 - Using the room sketch instead of the current distances.
 
 ## Consequence

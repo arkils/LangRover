@@ -19,7 +19,7 @@ Distances:
 - Front under `MIN_SAFE_DISTANCE_CM` blocks forward. The default is 30.
 - A side under `CRITICAL_DISTANCE_CM` blocks a turn toward that side. The default is 25.
 - The system prompt states those same config values.
-- A reading of `0`, missing, or below `0` blocks that direction. The 200 cm value substituted for `0` or missing is not clearance for this check.
+- The check uses the distances it is given. A `0` or missing reading that has already become 200 cm looks open. A timeout of `-1.0` still fails `WorldState`. Those stay as they are until the sensors are replaced.
 - Rear is not consulted. There is no backward command.
 
 A requested move that these rules allow runs unchanged. A clear left turn stays a left turn when the right side is more open.
@@ -56,7 +56,6 @@ When this is implemented, update `specs/system/decision-cycle.md`, `specs/system
 - [ ] A turn toward a side under `CRITICAL_DISTANCE_CM` does not turn that way. The same replacement applies.
 - [ ] A clear requested turn runs as asked when the other side has more room.
 - [ ] Unparsed text does not call `move_forward(30)` when the front is blocked. It still does when the front is clear.
-- [ ] A front or side reading of `0`, missing, or below `0` blocks that direction. It is not treated as 200 cm of room.
 - [ ] `greet_dog` prints the hello and does not bow forward when the front is blocked. The rover stops.
 - [ ] A greeting wiggle runs a clear first step, skips the first blocked step, stops, and does not run the remaining steps. It does not substitute an avoidance turn.
 - [ ] The system prompt quotes the same distances the check uses.

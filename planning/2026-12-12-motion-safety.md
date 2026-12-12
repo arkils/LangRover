@@ -18,7 +18,7 @@ The model is still called once per cycle. The check runs as a move is about to e
 - A side under `CRITICAL_DISTANCE_CM` (25): no turn toward that side.
 - The check and the prompt both use those config fields.
 - A requested move that is already safe is left alone. A clear left turn stays a left turn even when the right side is more open.
-- A reading of `0`, missing, or below `0` blocks that direction. The stand-in that turns `0` into 200 cm is not open space.
+- The check uses the distances it is given. A `0` that has already become 200 cm looks open. Ultrasonic cleanup waits for better sensors. See [2026-12-12-ultrasonics.md](2026-12-12-ultrasonics.md).
 - Rear is not part of this rule. There is no backward move.
 
 If a forward or a turn is forbidden, the rover turns 45 degrees toward the side with more room, among sides that are not themselves under 25 cm. Equal open sides turn left. If both sides are under 25 cm, it stops.
