@@ -9,7 +9,7 @@ Laptop simulation is the default. A Raspberry Pi 5 plus an ESP32, two TB6612FNG 
 ## Contents
 
 - [How a cycle works](#how-a-cycle-works)
-- [Architecture pictures](docs/architecture.md)
+- [Architecture](#architecture)
 - [Run on a laptop](#run-on-a-laptop)
 - [Configuration](#configuration)
 - [Project layout](#project-layout)
@@ -23,41 +23,25 @@ Laptop simulation is the default. A Raspberry Pi 5 plus an ESP32, two TB6612FNG 
 
 ## How a cycle works
 
-```
-read_world_state()
-    distances: front, left, right, and rear — real ESP32 ultrasonics, or random 20–400 cm
-    camera:    Pi Camera 3, or a mock frame
-    detector:  YOLOv8, or a mock detector
-        │
-        ▼
-   WorldState
-        │
-        ▼
-update memory
-    pending move opens a place, otherwise refresh the current place
-    refresh sightings
-        │
-        ▼
-new greet winner?  cat, then dog, then person
-        │
-        ├── yes: run that skill, no model call
-        │         each step runs if clear
-        │         the first blocked step stops and skips the rest
-        │
-        └── no:  one bind_tools plus invoke
-                  the human message includes the memory summary
-                  run every tool call, or the text fallback
-                  a forbidden move turns 45° toward the open side, or stops
-        │
-        ▼
-CLI print                         GPIO JSON over USB
-                                  ESP32 acks, then changes the wheels
-        │
-        ▼
-record what ran
-    a successful move arms the next sense to open a place
-    a greet is one trace entry
-    write data/room.json only when real sensors are on
+```mermaid
+flowchart TD
+  sense["read_world_state: front, left, right, rear, and the camera"]
+  world[WorldState]
+  memory["Update the current place or open one for a pending move. Refresh sightings"]
+  greet{"New greet winner?"}
+  skill["Run that skill. No model call"]
+  greetCheck["Each greeting step: run it if clear. The first blocked step stops and skips the rest"]
+  model["One bind_tools and one invoke. The human message includes the sketch summary"]
+  navCheck["Each navigation or fallback move: run it if clear. A forbidden move turns 45 degrees toward the open side, or stops"]
+  acted["CLI prints the action, or GPIO sends JSON"]
+  ack["ESP32 acks when it accepts the move, then changes the wheels"]
+  record["Record what ran. Save the room file only when real sensors are on"]
+
+  sense --> world --> memory --> greet
+  greet -->|cat, then dog, then person| skill --> greetCheck --> acted
+  greet -->|same winner, or none| model --> navCheck --> acted
+  acted -->|GPIO motor command| ack
+  acted --> record
 ```
 
 A cycle that greets makes no model call. A cycle that does not greet makes one model call. It is not a ReAct `AgentExecutor`. The prompt asks for exactly one tool. The code runs every tool call in the response. If the model returns plain text, the first matching word wins, in this order: `move_forward`, `turn_right`, `turn_left`, `stop`. If none of those words appear and the front is clear, the fallback moves forward 30 cm. If the front is blocked, that unparsed text turns 45 degrees toward the more open allowed side, or stops.
@@ -74,7 +58,90 @@ The prompt states the same limits the check enforces: no forward under 30 cm, an
 
 A new cat, dog, or person in view is greeted before the model is asked. Order is cat, then dog, then person. The same kind staying in view does not greet again, and that cycle asks the model. One cycle without that kind clears the latch.
 
-Full write-up: [specs/system/decision-cycle.md](specs/system/decision-cycle.md). Pictures of the rover, this cycle, the power wiring, the ESP32 pins, and the agent are in [docs/architecture.md](docs/architecture.md).
+Full write-up: [specs/system/decision-cycle.md](specs/system/decision-cycle.md).
+
+## Architecture
+
+The same pictures are written up in [docs/architecture.md](docs/architecture.md). Pin numbers match `src/langrover/hardware/pins.py` and `firmware/esp32/esp32_firmware.ino`.
+
+### Rover
+
+The Pi decides. The ESP32 moves the motors and reads the ultrasonics. The battery feeds the drivers. A buck feeds only the Pi.
+
+```mermaid
+flowchart TD
+  battery[Two cell battery]
+  buck[Buck to the Pi only]
+  pi[Raspberry Pi 5]
+  esp[ESP32]
+  drivers[Two TB6612FNG drivers]
+  motors[Four DC motors]
+  sensors[Four HC-SR04]
+  cam[Pi Camera 3 optional]
+
+  battery --> buck
+  battery --> drivers
+  buck --> pi
+  cam --> pi
+  pi -->|USB JSON| esp
+  esp --> drivers
+  esp --> sensors
+  drivers --> motors
+```
+
+### Power and signals
+
+Common ground ties the battery, the buck, the Pi, the ESP32, and the drivers. Motor VM is the battery. The buck feeds only the Pi.
+
+```mermaid
+flowchart LR
+  pack["Battery about 7.4 V"]
+  vm["Motor VM on both drivers"]
+  buck["Buck toward 5.1 V"]
+  gpio["Pi 5 V pins 2 and 4"]
+  usb["Pi USB serial"]
+  esp[ESP32]
+  pack --> vm
+  pack --> buck --> gpio
+  gpio --> usb --> esp
+```
+
+### ESP32 pins
+
+```mermaid
+flowchart TD
+  esp[ESP32]
+  esp --> fl["Front left IN 25 26 PWM 27"]
+  esp --> fr["Front right IN 14 12 PWM 13"]
+  esp --> rl["Rear left IN 33 32 PWM 15"]
+  esp --> rr["Rear right IN 5 4 PWM 2"]
+  esp --> stby["STBY 21 front and 22 rear, held high"]
+  esp --> uf["Front ultrasonic TRIG 23 ECHO 34"]
+  esp --> ul["Left ultrasonic TRIG 18 ECHO 35"]
+  esp --> ur["Right ultrasonic TRIG 17 ECHO 36"]
+  esp --> ub["Rear ultrasonic TRIG 16 ECHO 39"]
+```
+
+### Agent
+
+A greet cycle does not reach this flow. Any other cycle does it once.
+
+```mermaid
+flowchart TD
+  snap["Human message: front, left, right, vision, and the memory summary"]
+  bind["bind_tools then one invoke"]
+  calls{"Tool calls?"}
+  run["Run each call in order"]
+  text["First matching word: move_forward, turn_right, turn_left, stop"]
+  defaultMove["No word: ask for move_forward 30 cm"]
+  check["Distance check, then the motion that is allowed"]
+
+  snap --> bind --> calls
+  calls -->|yes| run --> check
+  calls -->|no| text
+  text -->|a word matched| check
+  text -->|none matched| defaultMove --> check
+```
 
 ## Run on a laptop
 
